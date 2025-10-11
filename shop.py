@@ -51,3 +51,45 @@ class Upgrade(ABC):
         self._current_level = data['current_level']
         self._base_cost = data['base_cost']
         self._cost_multiplier = data['cost_multiplier']
+
+class SpeedUpgrade(Upgrade):
+    def __init__(self, base_speed: float = 5.0, pumping: float = 1.0, base_cost: int = 100, cost_multiplier: float = 1.5) -> None:
+        """
+        Улучшение скорости
+        Args:
+            base_speed: Базовая скорость
+            pumping: Прирост скорости за каждый уровень улучшения
+            base_cost: Базовая стоимость улучшения
+            cost_multiplier: Множитель стоимости для каждого уровня
+        """
+        super().__init__(base_cost, cost_multiplier)
+        self._base_speed = base_speed
+        self.pumping = pumping
+    def apply_upgrade(self) -> float:
+        """Применяет улучшение скорости"""
+        self._current_level += 1
+        return self.get_current_value()
+    def get_current_value(self) -> float:
+        """Возвращает текущую скорость"""
+        return self._base_speed + (self.pumping * self._current_level)
+    
+class JumpUpgrade(Upgrade):
+    def __init__(self, base_height: float = 3.0, pumping: float = 0.5, base_cost: int = 110, cost_multiplier: float = 1.5) -> None:
+        """
+        Улучшение высоты прыжка
+        Attributes:
+        _base_height (float): Базовая высота прыжка
+        _pumping (float): Прирост высоты за уровень
+        """
+        super().__init__(base_cost, cost_multiplier)
+        self._base_height = base_height
+        self._pumping = pumping
+    
+    def apply_upgrade(self) -> float:
+        """улучшение высоты прыжка"""
+        self._current_level += 1
+        return self.get_current_value()
+    
+    def get_current_value(self) -> float:
+        """Возвращает текущую высоту прыжка"""
+        return self._base_height + (self._pumping * self._current_level)
