@@ -27,6 +27,7 @@ class ShopStatusResponse(BaseModel):
     damage: Dict[str, Any]
     vision_range: Dict[str, Any]
     health: Dict[str, Any]
+    companion: Dict[str, Any]
     player_coins: int
 
 class AddCoinsRequest(BaseModel):
@@ -181,12 +182,34 @@ class HealthUpgrade(Upgrade):
         data['has_health_regen'] = self._has_health_regen
         return data
 
+class Companion(Upgrade):
+    def __init__(self, comp_damage: float = 3.0, pumping: float = 1, 
+                base_cost: int = 1000, cost_multiplier: float = 1.5):
+        super().__init__(base_cost, cost_multiplier)
+        self._comp_damage = comp_damage
+        self._pumping = pumping
+
+    def apply_upgrade(self) -> float:
+        self._current_level += 1
+        return self.get_current_value()
+    
+    def get_current_value(self) -> float:
+        return self._comp_damage + (self._pumping * self._current_level)
+    
+    def dict_compose(self) -> Dict[str, Any]:
+        data = super().dict_compose()
+        return data
+
+
+
+
 class PlayerShop:
     def __init__(self):
         self.speed_upgrade = SpeedUpgrade()
         self.jump_height_upgrade = JumpHeightUpgrade()
         self.damage_upgrade = DamageUpgrade()
         self.vision_range_upgrade = VisionRangeUpgrade()
+        self.comp_upgrade = Companion()
         self.health_upgrade = HealthUpgrade()
         self.player_coins = 1000
     
@@ -196,7 +219,8 @@ class PlayerShop:
             "jump_height": self.jump_height_upgrade,
             "damage": self.damage_upgrade,
             "vision_range": self.vision_range_upgrade,
-            "health": self.health_upgrade
+            "health": self.health_upgrade,
+            "companion": self.comp_upgrade
         }
         
         if upgrade_type not in upgrade_map:
@@ -221,9 +245,11 @@ class PlayerShop:
             message += " 🌙 РАЗБЛОКИРОВАНО НОЧНОЕ ЗРЕНИЕ!"
         elif upgrade_type == "health" and upgrade.has_health_regen and upgrade.current_level == 12:
             message += " ❤️ РАЗБЛОКИРОВАНА РЕГЕНЕРАЦИЯ ЗДОРОВЬЯ!"
+        elif upgrade_type == "companion" and upgrade.current_level == 1:
+            message += " 🐱 РАЗБЛОКИРОВКА КОМПАНЬОНА"
         
         return {
-            "current_level": upgrade.current_level,
+            "current_level": upgrade.crurent_level,
             "current_value": new_value,
             "next_level_cost": upgrade.next_level_cost,
             "has_double_jump": getattr(upgrade, 'has_double_jump', False),
@@ -238,6 +264,7 @@ class PlayerShop:
             "damage": self.damage_upgrade.dict_compose(),
             "vision_range": self.vision_range_upgrade.dict_compose(),
             "health": self.health_upgrade.dict_compose(),
+            "companion" : self.comp_upgrade.dict_compose(),
             "player_coins": self.player_coins
         }
     
