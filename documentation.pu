@@ -1,0 +1,110 @@
+@startuml "documentation"
+    abstract class Upgrade{
+        - current_level
+        - base_cost
+        - cost_multiplier
+
+        + current_level(self)
+        + next_level_cost(self)
+        + apply_upgrade(self)
+        + get_current_value(self)
+        + dict_compose(self)
+    }
+
+    class SpeedUpgrade{
+        -base_speed
+        -pumping
+
+        +apply_upgrade(self)
+        +get_current_value(self)
+
+
+    }
+        class JumpHeightUpgrade{
+        -base_height
+        -pumping
+        -has_double_jump
+        
+        +apply_upgrade(self)
+        +get_current_value(self)
+        +has_double_jump(self)
+        +dict_compose(self)
+
+    }
+        class DamageUpgrade{
+        -base_damage
+        -pumping
+        -has_critical_hit
+
+        +apply_upgrade(self)
+        +get_current_value(self)
+        +has_critical_hit(self)
+        +dict_compose(self)
+
+    }
+        class VisionRangeUpgrade{
+        -base_vision
+        -pumping
+        -has_night_vision
+        +apply_upgrade(self)
+        +get_current_value(self)
+        +has_night_vision(self)
+        +dict_compose(self)
+    }
+        class HealthUpgrade{
+        -base_health
+        -pumping
+        -has_health_regen
+        +apply_upgrade(self)
+        +get_current_value(self)
+        +has_health_regen(self)
+        +dict_compose(self)
+    }
+        class Companion{
+        -comp_damage
+        -pumping
+        +apply_upgrade(self)
+        +get_current_value(self)
+        +dict_compose(self)
+    }
+        class PlayerShop{
+        +SpeedUpgrade
+        +JumpHeightUpgrade
+        +DamageUpgrade
+        +VisionRangeUpgrade
+        +Companion
+        +HealthUpgrade
+        +player_coins
+        +add_coins(self, amount: int)
+        +get_shop_status(self)
+        +buy_upgrade(self, upgrade_type: str)
+        }
+
+Upgrade <|-- SpeedUpgrade
+PlayerShop --|> SpeedUpgrade
+
+Upgrade <|-- Companion
+PlayerShop --|> Companion
+
+Upgrade <|-- JumpHeightUpgrade
+PlayerShop --|> JumpHeightUpgrade
+
+Upgrade <|-- VisionRangeUpgrade
+PlayerShop --|> VisionRangeUpgrade
+
+Upgrade <|-- DamageUpgrade
+PlayerShop --|> DamageUpgrade
+
+Upgrade <|-- HealthUpgrade
+PlayerShop --|> HealthUpgrade
+
+note top of PlayerShop
+    Класс отвечающий за оформелине вывода
+end note
+
+
+note top of Upgrade
+    Родительский класс для всех улчшений
+end note
+
+@enduml
